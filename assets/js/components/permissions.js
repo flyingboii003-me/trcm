@@ -93,6 +93,14 @@
         if (parentItem) parentItem.hidden = !hasVisibleChild;
       });
 
+      document.querySelectorAll("#sidebar .sidebar-menu-section").forEach(function (section) {
+        const menuList = section.querySelector(".sidebar-menu-list");
+        const hasVisibleItem = menuList && Array.from(menuList.children).some(function (item) {
+          return item.matches(".sidebar-menu-item") && !item.hidden;
+        });
+        section.hidden = !hasVisibleItem;
+      });
+
       await window.TRCM.navigation.syncCollapsibleMenuState();
     } finally {
       if (sidebar) sidebar.style.visibility = "";
