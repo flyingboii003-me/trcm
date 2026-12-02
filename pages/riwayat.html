@@ -1106,13 +1106,13 @@ function buildExportWorkbook(rows, startDate, endDate, selectedClient) {
       ["Total WH In → WH Out",visit.wh_in_at,visit.wh_out_at]
     ];
     const result = {"Tanggal WH In":localDateKey(visit.wh_in_at),
+      "Nomor Kartu":(visit.cards && visit.cards.card_number) || visit.card_number || "",
       "Plat Nomor":visit.plate_number || "","Nama Driver":visit.driver_name || "",
       "Vendor":visit.vendor || "","Klien":clientName(visit),"Status":statusLabel(visit.process_status)};
     let hasAnomaly = false;
     stages.forEach(function (stage) {
       const mins = elapsedMinutes(stage[1],stage[2]);
-      result[stage[0] + " (menit)"] = mins === null ? "" : mins;
-      result[stage[0] + " (format)"] = formatMinutes(mins);
+      result[stage[0] + " (jam)"] = formatMinutes(mins);
       if (stage[1] && stage[2] && new Date(stage[2]).getTime() < new Date(stage[1]).getTime()) hasAnomaly = true;
     });
     return result;
@@ -1145,7 +1145,7 @@ function buildExportWorkbook(rows, startDate, endDate, selectedClient) {
   const daily = countBy(function (v) { return localDateKey(v.wh_in_at); });
   Object.keys(daily).sort().forEach(function (key) { summary.push([key,daily[key]]); });
   const totals = rows.map(function (v) { return elapsedMinutes(v.wh_in_at,v.wh_out_at); }).filter(function (v) { return v !== null; });
-  summary.push(["",""],["Rata-rata durasi WH In → WH Out (menit)",totals.length ? Math.round(totals.reduce(function (a,b) { return a+b; },0) / totals.length) : ""],["Sampel durasi WH In → WH Out",totals.length]);
+  summary.push(["",""],["Rata-rata durasi WH In → WH Out (jam/menit)",totals.length ? formatMinutes(Math.round(totals.reduce(function (a,b) { return a+b; },0) / totals.length)) : ""],["Sampel durasi WH In → WH Out",totals.length]);
   const summarySheet = XLSX.utils.aoa_to_sheet(summary);
   summarySheet["!cols"] = [{wch:44},{wch:26}];
   summarySheet["!merges"] = [{s:{r:0,c:0},e:{r:0,c:1}}];
